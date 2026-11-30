@@ -60,6 +60,20 @@ class TipoEvento(StrEnum):
     # Note
     NOTA = "nota"
 
+    # Eventi grezzi catturati dal modulo audio (dichiarazioni vocali dei
+    # giocatori durante la partita). Tutti hanno fonte=AUDIO e finiscono
+    # nella tabella evento_grezzo. La validazione/promozione a eventi
+    # canonici (DADI_LANCIATI, ATTACCO_RISOLTO, ...) avviene tramite
+    # correlazione con altri eventi grezzi (BLE, CV) o input manuale.
+    AUDIO_DICHIARAZIONE_VALORE = "audio_dichiarazione_valore"
+    """Il giocatore dichiara a voce i valori dei dadi (es. 'cinque tre due')."""
+
+    AUDIO_MENZIONE_TERRITORIO = "audio_menzione_territorio"
+    """Il giocatore nomina un territorio (es. 'Ucraina', 'Medio Oriente')."""
+
+    AUDIO_AZIONE = "audio_azione"
+    """Il giocatore dichiara un'azione (attacco/difesa/sposto/passo/...)."""
+
 
 class FonteEvento(StrEnum):
     """Da dove proviene un evento."""
@@ -78,6 +92,9 @@ class FonteEvento(StrEnum):
 
     INPUT_MANUALE = "input_manuale"
     """L'utente ha inserito o validato l'evento manualmente."""
+
+    AUDIO = "audio"
+    """Trascrizione audio (Whisper) + parser testuale. Confidenza variabile."""
 
 
 class ColoreGiocatore(StrEnum):

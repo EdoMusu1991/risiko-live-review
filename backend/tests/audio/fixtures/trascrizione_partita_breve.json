@@ -1,0 +1,55 @@
+{
+  "_commento": "Fixture: ~30s di partita Risiko parlata. Marco attacca Ucraina da Medio Oriente. Anna difende. Marco vince e si sposta. Poi passa il turno. Usato per test end-to-end del parser senza dipendenze esterne.",
+  "lingua": "it",
+  "durata_sec": 32.5,
+  "segmenti": [
+    {
+      "testo": "allora attacco ucraina da medio oriente",
+      "ts_inizio": 1.2,
+      "ts_fine": 4.1,
+      "parole": []
+    },
+    {
+      "testo": "con tre dadi",
+      "ts_inizio": 4.3,
+      "ts_fine": 5.5,
+      "parole": []
+    },
+    {
+      "testo": "cinque tre due",
+      "ts_inizio": 7.8,
+      "ts_fine": 9.6,
+      "parole": []
+    },
+    {
+      "testo": "difendo con due",
+      "ts_inizio": 11.2,
+      "ts_fine": 12.5,
+      "parole": []
+    },
+    {
+      "testo": "quattro e uno",
+      "ts_inizio": 13.8,
+      "ts_fine": 15.0,
+      "parole": []
+    },
+    {
+      "testo": "ho conquistato ucraina",
+      "ts_inizio": 17.0,
+      "ts_fine": 18.7,
+      "parole": []
+    },
+    {
+      "testo": "sposto due carri da medio oriente a ucraina",
+      "ts_inizio": 20.0,
+      "ts_fine": 23.5,
+      "parole": []
+    },
+    {
+      "testo": "passo il turno",
+      "ts_inizio": 28.0,
+      "ts_fine": 29.2,
+      "parole": []
+    }
+  ]
+}

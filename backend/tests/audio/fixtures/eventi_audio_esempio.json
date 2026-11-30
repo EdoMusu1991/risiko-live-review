@@ -1,0 +1,185 @@
+{
+  "version": "1.0",
+  "lingua": "it",
+  "durata_audio_sec": 32.5,
+  "n_segmenti": 8,
+  "n_eventi": 13,
+  "ts_inizio_video": "2026-05-11T15:00:00+02:00",
+  "eventi_audio": [
+    {
+      "tipo": "menzione_territorio",
+      "testo": "allora attacco ucraina da medio oriente",
+      "confidenza": 0.7,
+      "dati": {
+        "territorio_id": "ucraina",
+        "territorio_nome": "Ucraina"
+      },
+      "offset_sec_inizio": 1.2,
+      "offset_sec_fine": 4.1,
+      "id": "aud_0001",
+      "ts_evento": "2026-05-11T15:00:01.200000+02:00"
+    },
+    {
+      "tipo": "menzione_territorio",
+      "testo": "allora attacco ucraina da medio oriente",
+      "confidenza": 0.7,
+      "dati": {
+        "territorio_id": "medio_oriente",
+        "territorio_nome": "Medio Oriente"
+      },
+      "offset_sec_inizio": 1.2,
+      "offset_sec_fine": 4.1,
+      "id": "aud_0002",
+      "ts_evento": "2026-05-11T15:00:01.200000+02:00"
+    },
+    {
+      "tipo": "azione",
+      "testo": "allora attacco ucraina da medio oriente",
+      "confidenza": 0.7,
+      "dati": {
+        "azione": "attacco",
+        "da": "medio_oriente",
+        "a": "ucraina"
+      },
+      "offset_sec_inizio": 1.2,
+      "offset_sec_fine": 4.1,
+      "id": "aud_0003",
+      "ts_evento": "2026-05-11T15:00:01.200000+02:00"
+    },
+    {
+      "tipo": "dichiarazione_valore",
+      "testo": "con tre dadi",
+      "confidenza": 0.75,
+      "dati": {
+        "valori": [
+          3
+        ]
+      },
+      "offset_sec_inizio": 4.3,
+      "offset_sec_fine": 5.5,
+      "id": "aud_0004",
+      "ts_evento": "2026-05-11T15:00:04.300000+02:00"
+    },
+    {
+      "tipo": "dichiarazione_valore",
+      "testo": "cinque tre due",
+      "confidenza": 0.45,
+      "dati": {
+        "valori": [
+          5,
+          3,
+          2
+        ]
+      },
+      "offset_sec_inizio": 7.8,
+      "offset_sec_fine": 9.6,
+      "id": "aud_0005",
+      "ts_evento": "2026-05-11T15:00:07.800000+02:00"
+    },
+    {
+      "tipo": "azione",
+      "testo": "difendo con due",
+      "confidenza": 0.5,
+      "dati": {
+        "azione": "difesa"
+      },
+      "offset_sec_inizio": 11.2,
+      "offset_sec_fine": 12.5,
+      "id": "aud_0006",
+      "ts_evento": "2026-05-11T15:00:11.200000+02:00"
+    },
+    {
+      "tipo": "dichiarazione_valore",
+      "testo": "quattro e uno",
+      "confidenza": 0.45,
+      "dati": {
+        "valori": [
+          4,
+          1
+        ]
+      },
+      "offset_sec_inizio": 13.8,
+      "offset_sec_fine": 15.0,
+      "id": "aud_0007",
+      "ts_evento": "2026-05-11T15:00:13.800000+02:00"
+    },
+    {
+      "tipo": "menzione_territorio",
+      "testo": "ho conquistato ucraina",
+      "confidenza": 0.7,
+      "dati": {
+        "territorio_id": "ucraina",
+        "territorio_nome": "Ucraina"
+      },
+      "offset_sec_inizio": 17.0,
+      "offset_sec_fine": 18.7,
+      "id": "aud_0008",
+      "ts_evento": "2026-05-11T15:00:17+02:00"
+    },
+    {
+      "tipo": "azione",
+      "testo": "ho conquistato ucraina",
+      "confidenza": 0.7,
+      "dati": {
+        "azione": "conquista",
+        "a": "ucraina"
+      },
+      "offset_sec_inizio": 17.0,
+      "offset_sec_fine": 18.7,
+      "id": "aud_0009",
+      "ts_evento": "2026-05-11T15:00:17+02:00"
+    },
+    {
+      "tipo": "menzione_territorio",
+      "testo": "sposto due carri da medio oriente a ucraina",
+      "confidenza": 0.7,
+      "dati": {
+        "territorio_id": "medio_oriente",
+        "territorio_nome": "Medio Oriente"
+      },
+      "offset_sec_inizio": 20.0,
+      "offset_sec_fine": 23.5,
+      "id": "aud_0010",
+      "ts_evento": "2026-05-11T15:00:20+02:00"
+    },
+    {
+      "tipo": "menzione_territorio",
+      "testo": "sposto due carri da medio oriente a ucraina",
+      "confidenza": 0.7,
+      "dati": {
+        "territorio_id": "ucraina",
+        "territorio_nome": "Ucraina"
+      },
+      "offset_sec_inizio": 20.0,
+      "offset_sec_fine": 23.5,
+      "id": "aud_0011",
+      "ts_evento": "2026-05-11T15:00:20+02:00"
+    },
+    {
+      "tipo": "azione",
+      "testo": "sposto due carri da medio oriente a ucraina",
+      "confidenza": 0.7,
+      "dati": {
+        "azione": "spostamento",
+        "da": "medio_oriente",
+        "a": "ucraina"
+      },
+      "offset_sec_inizio": 20.0,
+      "offset_sec_fine": 23.5,
+      "id": "aud_0012",
+      "ts_evento": "2026-05-11T15:00:20+02:00"
+    },
+    {
+      "tipo": "azione",
+      "testo": "passo il turno",
+      "confidenza": 0.5,
+      "dati": {
+        "azione": "passa_turno"
+      },
+      "offset_sec_inizio": 28.0,
+      "offset_sec_fine": 29.2,
+      "id": "aud_0013",
+      "ts_evento": "2026-05-11T15:00:28+02:00"
+    }
+  ]
+}
