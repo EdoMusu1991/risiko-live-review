@@ -20,10 +20,12 @@ from app.middleware.error_handler import registra_exception_handlers
 from app.middleware.request_id import RequestIdMiddleware
 from app.routers import (
     aggregazione,
+    audio,
     classifica_club,
     dashboard,
     diagnostica,
     esportazione,
+    fortuna_dadi,
     eventi,
     frame,
     health,
@@ -35,6 +37,7 @@ from app.routers import (
     raddrizzamento,
     ricostruzione,
     risorse,
+    sessione_live,
     statistiche,
     validazione,
     video,
@@ -114,9 +117,12 @@ registra_exception_handlers(app)
 app.include_router(promozione_bundle.router, prefix=impostazioni.api_prefix)
 app.include_router(partite.router, prefix=impostazioni.api_prefix)
 app.include_router(eventi.router, prefix=impostazioni.api_prefix)
+app.include_router(audio.router, prefix=impostazioni.api_prefix)
 app.include_router(video.router, prefix=impostazioni.api_prefix)
 app.include_router(ricostruzione.router, prefix=impostazioni.api_prefix)
 app.include_router(risorse.router, prefix=impostazioni.api_prefix)
+app.include_router(sessione_live.router, prefix=impostazioni.api_prefix)
+app.include_router(fortuna_dadi.router, prefix=impostazioni.api_prefix)
 app.include_router(esportazione.router, prefix=impostazioni.api_prefix)
 app.include_router(import_bundle.router, prefix=impostazioni.api_prefix)
 app.include_router(import_bundle_mobile.router, prefix=impostazioni.api_prefix)

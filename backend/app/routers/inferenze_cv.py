@@ -909,9 +909,12 @@ def _crea_servizio_cv() -> "ServizioCV":
     (utile in dev/test).
     """
     from app.servizi.cv_servizio import (
+        Arricchitore,
+        ClientCV,
         ClientCVMock,
         ClientCVRoboflow,
         ServizioCV,
+        parsa_classe_modello,
     )
     from app.servizi.estrazione_frame_servizio import ServizioEstrazioneFrame
     from app.servizi.raddrizzamento_servizio import ServizioRaddrizzamento
@@ -928,9 +931,9 @@ def _crea_servizio_cv() -> "ServizioCV":
         storage=storage, estrattore=get_estrattore_frame(),
     )
 
-    percorso_riferimento = (
-        impostazioni.storage_frame_path / "img_riferimento.jpg"
-    )
+    from app.visione import percorso_img_riferimento
+
+    percorso_riferimento = percorso_img_riferimento(impostazioni.storage_frame_path)
     try:
         raddrizzatore = RaddrizzatoreOpencv(percorso_riferimento)
     except OpencvNonDisponibileError as e:
@@ -955,19 +958,31 @@ def _crea_servizio_cv() -> "ServizioCV":
     )
 
     # Client CV: Roboflow se configurato, altrimenti mock
+    client: ClientCV
     if impostazioni.roboflow_api_key and impostazioni.roboflow_endpoint:
         client = ClientCVRoboflow(
             api_key=impostazioni.roboflow_api_key,
             project_endpoint=impostazioni.roboflow_endpoint,
             confidence_minima=impostazioni.roboflow_confidence_min,
             iou_minimo=impostazioni.roboflow_iou_min,
+            parsa_classe=(
+                parsa_classe_modello if impostazioni.cv_schema_classi == "tank" else None
+            ),
         )
+        # Colore e territorio solo con il modello vero: il mock li inventa gia'.
+        arricchitore: Arricchitore | None = None
+        if impostazioni.cv_arricchimento_attivo:
+            from app.visione.arricchimento import ArricchitoreDetection
+
+            arricchitore = ArricchitoreDetection(bbox_max_px=impostazioni.cv_bbox_max_px)
     else:
         client = ClientCVMock(versione="mock-default-v1")
+        arricchitore = None
 
     return ServizioCV(
         servizio_raddrizzamento=raddrizzamento,
         client_cv=client,
+        arricchitore=arricchitore,
     )
 
 

@@ -1,5 +1,6 @@
 """Modelli SQLAlchemy ORM del dominio review partite."""
 
+from app.modelli.foto import FotoPartita
 from app.modelli.inferenza_cv import (
     DivergenzaInferita,
     InferenzaCV,
@@ -25,6 +26,7 @@ __all__ = [
     "EventoGrezzo",
     "EventoValidato",
     "FonteEvento",
+    "FotoPartita",
     "GiocatorePartita",
     "InferenzaCV",
     "Partita",

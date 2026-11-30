@@ -297,7 +297,11 @@ def derivare_difensori_per_evento(
         if evento.tipo == TipoEvento.ATTACCO_RISOLTO:
             territorio_a = _str_o_none(evento.dati.get("a"))
             if territorio_a is not None:
-                difensore_id = motore.stato.controllore_di(territorio_a)
+                try:
+                    difensore_id = motore.stato.controllore_di(territorio_a)
+                except Exception:
+                    # territorio scritto male o inesistente: niente difensore
+                    difensore_id = None
                 if difensore_id is not None:
                     difensori[evento.id] = difensore_id
 

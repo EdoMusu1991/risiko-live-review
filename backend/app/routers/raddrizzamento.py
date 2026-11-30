@@ -52,9 +52,9 @@ def _crea_servizio() -> ServizioRaddrizzamento:
     """
     Costruisce il servizio con dipendenze di default.
 
-    Per ora il path del riferimento è hardcoded come
-    `<storage_frame>/img_riferimento.jpg`. In futuro si potrebbe rendere
-    configurabile per partita (es. plance diverse: classico, rinascimento).
+    Riferimento: `<storage_frame>/img_riferimento.jpg` se esiste, altrimenti
+    la plancia di risiko_webapp (`app/visione/dati/plancia_riferimento.jpg`),
+    su cui sono disegnati i poligoni dei territori.
     """
     storage = StorageFrame(impostazioni.storage_frame_path)
     estrazione = ServizioEstrazioneFrame(
@@ -62,7 +62,9 @@ def _crea_servizio() -> ServizioRaddrizzamento:
         estrattore=get_estrattore_frame(),
     )
 
-    percorso_riferimento = impostazioni.storage_frame_path / "img_riferimento.jpg"
+    from app.visione import percorso_img_riferimento
+
+    percorso_riferimento = percorso_img_riferimento(impostazioni.storage_frame_path)
     try:
         raddrizzatore = RaddrizzatoreOpencv(percorso_riferimento)
     except OpencvNonDisponibileError as e:

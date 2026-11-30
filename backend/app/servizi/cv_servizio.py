@@ -31,13 +31,14 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, cast
+from typing import Literal, Protocol, cast
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modelli import (
     EventoValidato,
+    GiocatorePartita,
     InferenzaCV,
     StatoPartitaRicostruito,
 )
@@ -77,6 +78,20 @@ class ClientCVError(Exception):
 
 class ClientCVNonConfiguratoError(ClientCVError):
     """Il client reale non ha API key/configurazione necessaria."""
+
+
+class Arricchitore(Protocol):
+    """
+    Aggiunge colore e territorio ai rilevamenti del modello.
+    Implementazione: `app.visione.arricchimento.ArricchitoreDetection`.
+    """
+
+    def arricchisci(
+        self,
+        percorso_frame: Path,
+        detection: list[DetectionCV],
+        colori_attivi: list[str],
+    ) -> list[DetectionCV]: ...
 
 
 # === Contratto astratto ===
@@ -425,6 +440,22 @@ def _parsa_classe_default(
     return (colore, tipo, n_armate)
 
 
+def parsa_classe_modello(
+    classe: str,
+) -> tuple[str | None, TipoPedinaCv | None, int]:
+    """
+    Parser per lo schema del dataset di Risiko Live Review:
+    `tank` (1), `tank_big` (5), `flag` (10). Qualsiasi altra classe, per
+    esempio il modello a classe unica di risiko_webapp, vale come carro da 1.
+
+    Il colore non e' nella classe: lo aggiunge l'`Arricchitore`.
+    """
+    from app.visione.classi_modello import tipo_e_armate
+
+    tipo, armate = tipo_e_armate(classe)
+    return (None, tipo, armate)
+
+
 def _estrai_versione_da_endpoint(endpoint: str) -> str:
     """
     Roboflow endpoints hanno formato:
@@ -452,15 +483,19 @@ class ServizioCV:
     Args:
         servizio_raddrizzamento: usato per ottenere il frame raddrizzato.
         client_cv: implementazione del modello CV.
+        arricchitore: se presente, aggiunge colore e territorio ai
+            rilevamenti (colori vincolati ai giocatori della partita).
     """
 
     def __init__(
         self,
         servizio_raddrizzamento: ServizioRaddrizzamento,
         client_cv: ClientCV,
+        arricchitore: Arricchitore | None = None,
     ) -> None:
         self._raddrizzamento = servizio_raddrizzamento
         self._client = client_cv
+        self._arricchitore = arricchitore
 
     async def analizza_evento(
         self,
@@ -490,6 +525,14 @@ class ServizioCV:
 
         # Step 2: inferenza
         detection = await self._client.inferisci(frame_path)
+
+        # Step 2b: colore e territorio (classificatore + poligoni)
+        if self._arricchitore is not None and detection:
+            colori = await self._colori_partita(db, partita_id)
+            try:
+                detection = self._arricchitore.arricchisci(frame_path, detection, colori)
+            except Exception as e:
+                raise ClientCVError(f"Colore/territorio non calcolabili: {e}") from e
 
         # Step 3: persistenza in batch
         # Ottimizzazione: settiamo manualmente creata_il invece di affidarci
@@ -570,6 +613,16 @@ class ServizioCV:
         }
 
     @staticmethod
+    async def _colori_partita(db: AsyncSession, partita_id: str) -> list[str]:
+        """Colori dei giocatori della partita, in ordine di seduta."""
+        risultato = await db.execute(
+            select(GiocatorePartita.colore)
+            .where(GiocatorePartita.partita_id == partita_id)
+            .order_by(GiocatorePartita.ordine_seduta)
+        )
+        return [str(c) for c in risultato.scalars().all()]
+
+    @staticmethod
     def _calcola_hash(percorso: Path) -> str:
         """SHA-256 troncato a 16 caratteri per dedup/tracking."""
         h = hashlib.sha256()
@@ -604,6 +657,7 @@ async def carica_stato_motore_per_partita(
 
 # Disabilita F401 sui re-export per evitare warning ruff
 __all__ = [
+    "Arricchitore",
     "ClientCV",
     "ClientCVError",
     "ClientCVMock",
@@ -613,4 +667,5 @@ __all__ = [
     "ServizioCV",
     "ServizioCVError",
     "carica_stato_motore_per_partita",
+    "parsa_classe_modello",
 ]

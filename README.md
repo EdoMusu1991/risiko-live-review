@@ -103,16 +103,20 @@ OpenCV è dipendenza **opzionale**: si installa con
 raddrizzamento ritornano 503 con messaggio chiaro; il resto del backend
 funziona invariato.
 
-Il modello CV vero (Roboflow / YOLO / RT-DETR) è in addestramento in
-una conversazione separata. Quando sarà pronto, l'integrazione richiede
-solo un nuovo servizio `cv_servizio.py` che:
-- Consuma i frame raddrizzati dagli endpoint sopra
-- Chiama l'API Roboflow (o esegue inferenza locale)
-- POSTa le inferenze al backend RL via `/inferenze-cv`
-- Triggera `/calcola-discrepanze`
+**Riconoscimento carri (v0.37)**: riusa quello di risiko_webapp
+("risiko-scores", lo stesso di risiko_dashboard), in `backend/app/visione/`:
+- `dati/plancia_riferimento.jpg`: riferimento per il raddrizzamento, usato
+  se in `storage_frame` manca `img_riferimento.jpg`;
+- `dati/territori.json`: poligoni core / territorio / riserva dei 42
+  territori, disegnati su quella plancia (922x518);
+- `classificatore_colori.py`: K-means LAB, copiato senza modifiche dalla
+  webapp, vincolato ai colori dei giocatori della partita;
+- `classi_modello.py`: `tank` 1, `tank_big` 5, `flag` 10 (altre classi = 1).
 
-Tutto il resto (cache, schema, algoritmo, review) è già pronto e
-testato.
+Per attivarlo: `ROBOFLOW_API_KEY` e `ROBOFLOW_ENDPOINT` (es.
+`https://detect.roboflow.com/<workspace>/<modello>`). Senza, resta il mock.
+Se usi un `img_riferimento.jpg` tuo, i poligoni vanno ridisegnati su quella
+foto: vengono solo scalati, non riallineati.
 
 ### `frontend/` — React app
 Stack: React 18, Vite, TypeScript strict, Tailwind 3, React Router v6.
@@ -179,7 +183,7 @@ verificato via round-trip Python→JSON→zod. Consumato dal frontend RL
 | App mobile React Native | 🟡 scaffold parziale | 0 |
 | Calibrazione protocollo BLE GoDice | ❌ aspetta dadi fisici | — |
 | Sprint 3 — replay con Battle Commander integrato | ❌ blocca su fix tris BC | — |
-| Sprint 5 — CV su Roboflow/YOLO | ❌ rinviato post-MVP | — |
+| Riconoscimento carri (da risiko_webapp) | ✅ integrato, serve il modello | 11 |
 
 ## Decisioni architettoniche chiave
 

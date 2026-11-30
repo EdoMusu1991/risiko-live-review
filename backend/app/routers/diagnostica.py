@@ -115,7 +115,9 @@ def _check_opencv() -> StatoComponente:
 
 
 def _check_immagine_riferimento() -> StatoComponente:
-    percorso = impostazioni.storage_frame_path / "img_riferimento.jpg"
+    from app.visione import percorso_img_riferimento
+
+    percorso = percorso_img_riferimento(impostazioni.storage_frame_path)
     if percorso.exists() and percorso.stat().st_size > 0:
         return StatoComponente(
             disponibile=True,

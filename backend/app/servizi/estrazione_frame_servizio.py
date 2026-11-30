@@ -18,17 +18,21 @@ Algoritmo:
 3. Calcola offset_sec = (ts_evento - ts_inizio).total_seconds()
 4. Se già in cache → ritorna path cache
 5. Altrimenti → ffmpeg estrai → salva in cache → ritorna path
+
+Partite registrate in sessione live (niente video, solo foto): il frame
+e' la foto piu' vicina all'evento, copiata nella stessa cache.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+import shutil
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modelli import EventoValidato, Video
+from app.modelli import EventoValidato, FotoPartita, Partita, Video
 from app.storage.estrattore_frame import (
     EstrattoreFrame,
     TimestampFuoriRangeError,
@@ -97,7 +101,10 @@ class ServizioEstrazioneFrame:
         if not forza and self._storage.esiste_in_cache(partita_id, evento_id):
             return self._storage.percorso_frame(partita_id, evento_id)
 
-        # 3. Carica video della partita
+        # 3. Carica video della partita (o, in sessione live, la foto piu' vicina)
+        if not await self._ha_video(db, partita_id) and await self._ha_foto(db, partita_id):
+            destinazione = self._storage.percorso_frame(partita_id, evento_id)
+            return await self._frame_da_foto(db, partita_id, evento.ts_evento, destinazione)
         video = await self._carica_primo_video(db, partita_id)
 
         # 4. Calcola offset
@@ -148,6 +155,17 @@ class ServizioEstrazioneFrame:
         if not forza and self._storage.esiste_in_cache(partita_id, chiave_cache):
             return self._storage.percorso_frame(partita_id, chiave_cache)
 
+        if not await self._ha_video(db, partita_id) and await self._ha_foto(db, partita_id):
+            if offset_sec < 0:
+                raise TimestampFuoriRangeError(f"Offset negativo: {offset_sec}")
+            return await self._frame_da_offset_foto(
+                db,
+                partita_id,
+                offset_sec,
+                self._storage.percorso_frame(partita_id, chiave_cache),
+                calibrazione=chiave_cache.startswith("calibrazione"),
+            )
+
         video = await self._carica_primo_video(db, partita_id)
 
         if offset_sec < 0:
@@ -164,6 +182,67 @@ class ServizioEstrazioneFrame:
             percorso_output=percorso_output,
         )
         return percorso_output
+
+    # === Sessione live: frame dalle foto ===
+
+    @staticmethod
+    async def _ha_video(db: AsyncSession, partita_id: str) -> bool:
+        return (
+            await db.scalar(select(Video.id).where(Video.partita_id == partita_id).limit(1))
+        ) is not None
+
+    @staticmethod
+    async def _ha_foto(db: AsyncSession, partita_id: str) -> bool:
+        return (
+            await db.scalar(
+                select(FotoPartita.id).where(FotoPartita.partita_id == partita_id).limit(1)
+            )
+        ) is not None
+
+    async def _frame_da_foto(
+        self,
+        db: AsyncSession,
+        partita_id: str,
+        ts: datetime,
+        percorso_output: Path,
+        tipi: tuple[str, ...] | None = None,
+    ) -> Path:
+        from app.servizi.sessione_live_servizio import foto_piu_vicina
+
+        foto = await foto_piu_vicina(db, partita_id, ts, tipi=tipi)
+        if foto is None:
+            raise EventoFuoriDuratavideoError(
+                f"Nessuna foto entro 60 s da {ts.isoformat()} per la partita {partita_id}"
+            )
+        percorso_output.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(foto, percorso_output)
+        return percorso_output
+
+    async def _frame_da_offset_foto(
+        self,
+        db: AsyncSession,
+        partita_id: str,
+        offset_sec: float,
+        percorso_output: Path,
+        *,
+        calibrazione: bool,
+    ) -> Path:
+        partita = await db.get(Partita, partita_id)
+        if partita is None:
+            raise EventoSenzaVideoError(f"Partita '{partita_id}' non trovata")
+        ts = partita.data_inizio + timedelta(seconds=offset_sec)
+        if calibrazione:
+            # la foto di calibrazione, se c'e', vince su tutte
+            from app.servizi.sessione_live_servizio import foto_piu_vicina
+
+            foto = await foto_piu_vicina(
+                db, partita_id, ts, tolleranza_sec=10**9, tipi=("calibrazione",)
+            )
+            if foto is not None:
+                percorso_output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(foto, percorso_output)
+                return percorso_output
+        return await self._frame_da_foto(db, partita_id, ts, percorso_output)
 
     # === Helpers privati ===
 

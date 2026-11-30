@@ -6,6 +6,7 @@ nei moduli applicativi.
 """
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -55,6 +56,17 @@ class Impostazioni(BaseSettings):
         description="Cartella di destinazione per i bundle ZIP estratti dall'app mobile",
     )
 
+    #: Cartella delle foto inviate dall'app durante la partita (sessione live).
+    #: Su Railway va su un volume persistente: i file nel container si perdono
+    #: a ogni deploy.
+    storage_foto_path: Path = Field(
+        default=Path("./storage_foto"),
+        description="Cartella per le foto della plancia inviate in sessione live",
+    )
+
+    #: Dimensione massima di una singola foto (MB).
+    foto_max_mb: int = 15
+
     #: Dimensione massima upload video (default 10 GB).
     upload_max_size_mb: int = 10240
 
@@ -83,10 +95,26 @@ class Impostazioni(BaseSettings):
     roboflow_endpoint: str = ""
 
     #: Confidence minima sotto la quale Roboflow filtra le detection.
-    roboflow_confidence_min: float = 0.5
+    #: 0.05 come risiko_webapp (riconoscimento carri di risiko_dashboard):
+    #: i carri piccoli sulla plancia hanno confidence bassa ma sono veri.
+    roboflow_confidence_min: float = 0.05
 
     #: IoU threshold per NMS dedup di Roboflow.
     roboflow_iou_min: float = 0.5
+
+    #: Schema delle classi del modello:
+    #: - "tank": `tank`/`tank_big`/`flag` (1/5/10 armate); qualsiasi altra
+    #:   classe vale 1 (es. il modello a classe unica di risiko_webapp).
+    #: - "colore_tipo_armate": vecchia convenzione `rosso_carro_piccolo_3`.
+    cv_schema_classi: Literal["tank", "colore_tipo_armate"] = "tank"
+
+    #: Aggiunge colore (K-means LAB) e territorio (poligoni) ai rilevamenti.
+    #: Richiede OpenCV; se manca viene disattivato.
+    cv_arricchimento_attivo: bool = True
+
+    #: Box piu' grandi di cosi' (in px sulla plancia 922x518, scalati sul
+    #: frame reale) vengono scartati, come in risiko_webapp.
+    cv_bbox_max_px: int = 200
 
     # === API ===
 

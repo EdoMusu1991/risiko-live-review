@@ -89,3 +89,13 @@ desktop.ini
 # Storage bundle mobile (M14)
 storage_partite/
 backend/storage_partite/
+
+# Foto della sessione live (centinaia per partita)
+storage_foto/
+backend/storage_foto/
+
+# Strumenti personali e documenti privati (non vanno nel repository)
+AUTOPUSH.bat
+autopush.ps1
+/Piano di Sviluppo*.pdf
+/Riunione*.pdf
